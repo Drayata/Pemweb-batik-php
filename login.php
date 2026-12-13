@@ -65,8 +65,8 @@ if (isset($_POST['login'])) {
       </form>
 
       <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(74, 44, 17, 0.14); font-size: 0.82rem; display: flex; justify-content: space-between;">
-        <span>Belum punya akun admin? <a href="register.php" style="color: var(--sogan-brown); font-weight: 600;">Daftar di sini</a></span>
-        <a href="index.php" style="color: var(--sogan-gold); font-weight: 600;">&larr; Katalog Publik</a>
+        <div></div>
+      <a href="index.php" style="color: var(--sogan-gold); font-weight: 600;">&larr; Katalog Publik</a>
       </div>
     </div>
   </main>

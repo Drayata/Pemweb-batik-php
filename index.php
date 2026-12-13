@@ -54,8 +54,8 @@ $hero_ver = file_exists("assets/img/hero.jpg") ? filemtime("assets/img/hero.jpg"
       <div class="hero-top-left">
         <span class="hero-eyebrow">PESONA BATIK PEKALONGAN &bull; EST. PEKALONGAN</span>
         <h1 class="hero-headline">
-          <span>Batik Autentik</span>
-          <span>Pekalongan</span>
+          <span>Karya Autentik</span>
+          <span>Khas Pekalongan</span>
         </h1>
 
         <div class="dual-cta-group">

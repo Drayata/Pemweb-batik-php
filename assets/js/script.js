@@ -63,7 +63,7 @@ function submitConsultation(event) {
     motif +
     ". Catatan: " +
     (catatan || "-");
-  var waUrl = "https://wa.me/6281234567890?text=" + encodeURIComponent(pesan);
+  var waUrl = "https://wa.me/6289652870706?text=" + encodeURIComponent(pesan);
   window.open(waUrl, "_blank");
   return false;
 }
@@ -164,7 +164,7 @@ function checkoutWhatsApp(event) {
     alamat +
     "). Apakah stok masih tersedia?";
 
-  var waUrl = "https://wa.me/6281234567890?text=" + encodeURIComponent(pesan);
+  var waUrl = "https://wa.me/6289652870706?text=" + encodeURIComponent(pesan);
   window.open(waUrl, "_blank");
   return false;
 }
