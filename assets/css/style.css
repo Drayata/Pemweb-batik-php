@@ -403,6 +403,30 @@ a {
   border-color: #ffffff;
 }
 
+/* CTA utama di atas permukaan gelap: terisi sejak awal supaya terbaca di atas foto. */
+.btn-solid {
+  background: #ffffff;
+  color: #1c1917;
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-solid:hover {
+  background: var(--sogan-gold-bright);
+  border-color: var(--sogan-gold-bright);
+}
+
+.btn-outline-hero.btn-solid {
+  font-size: 0.875rem;
+}
+
+.hero-price-note {
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+
 /* Interactive Silk Colorway Switcher Pill */
 .swatch-pill {
   display: inline-flex;
@@ -503,6 +527,7 @@ a {
 
 .craft-media-card {
   display: flex;
+  font-family: inherit;
   align-items: center;
   gap: 0.75rem;
   max-width: 285px;
@@ -649,6 +674,8 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 1.5rem;
+  overflow-y: auto;
   animation: slideInLeft 300ms ease-out;
 }
 
@@ -834,6 +861,7 @@ a {
 }
 
 .product-card {
+  position: relative;
   background: var(--sandstone-card);
   border: 1px solid rgba(31, 35, 40, 0.12);
   display: flex;
@@ -898,6 +926,17 @@ a {
   margin-bottom: 0.35rem;
 }
 
+/* Seluruh kartu bisa diklik lewat tautan judul; tombol tetap berada di atasnya. */
+.product-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.product-footer .btn-primary-sogan {
+  position: relative;
+}
+
 .product-title {
   font-family: var(--font-serif);
   font-size: 1.6rem;
@@ -938,6 +977,7 @@ a {
   background: var(--sogan-brown);
   color: #ffffff;
   border: 1px solid var(--sogan-brown);
+  min-height: 2.75rem;
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 600;
@@ -953,6 +993,50 @@ a {
 .btn-primary-sogan:hover {
   background: var(--deep-espresso);
   border-color: var(--deep-espresso);
+}
+
+.btn-primary-sogan.btn-lg,
+.action-link.btn-lg {
+  padding: 1rem 1.75rem;
+  font-size: 0.875rem;
+}
+
+button.action-link {
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+button.action-link:hover {
+  background: var(--sogan-brown);
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.cta-row .action-link {
+  margin-right: 0;
+}
+
+.cta-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  padding: 2rem;
+  background: var(--warm-cream);
+  border: 1px solid rgba(31, 35, 40, 0.12);
+}
+
+.cta-band .guide-title {
+  margin-bottom: 0.35rem;
 }
 
 /* ==========================================================================
@@ -1065,6 +1149,86 @@ a {
   line-height: 1.65;
 }
 
+/* Cara Memesan, Panduan, Kontak */
+.order-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.5rem;
+}
+
+.order-num {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--sogan-gold);
+  margin-bottom: 1rem;
+}
+
+.guide-section {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1rem 3rem;
+  margin-bottom: 4rem;
+}
+
+.guide-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.guide-row {
+  padding: 1.1rem 0;
+  border-top: 1px solid rgba(31, 35, 40, 0.14);
+}
+
+.guide-row:last-child {
+  border-bottom: 1px solid rgba(31, 35, 40, 0.14);
+}
+
+.guide-row dt,
+.guide-row summary {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.guide-row summary {
+  cursor: pointer;
+}
+
+.guide-row summary:hover {
+  color: var(--sogan-gold);
+}
+
+.guide-row summary:focus-visible {
+  outline: 2px solid var(--sogan-gold);
+  outline-offset: 4px;
+}
+
+.guide-row dd,
+.guide-row p {
+  max-width: 68ch;
+  margin-top: 0.4rem;
+  line-height: 1.65;
+  color: rgba(31, 35, 40, 0.82);
+  white-space: pre-line;
+}
+
+.guide-row a:not([class]),
+.restock-list a {
+  color: var(--sogan-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.restock-list {
+  list-style: none;
+}
+
 .site-footer {
   background: var(--deep-espresso-dark);
   color: rgba(255, 255, 255, 0.75);
@@ -1113,6 +1277,48 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.breadcrumb a {
+  color: var(--sogan-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb a::after {
+  content: "/";
+  display: inline-block;
+  padding: 0 0.6rem;
+  color: rgba(31, 35, 40, 0.5);
+}
+
+.order-bar {
+  display: none;
+}
+
+.checkout-note {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: rgba(31, 35, 40, 0.82);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sogan-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .spec-list {
@@ -1308,8 +1514,26 @@ a {
   }
   .detail-grid,
   .about-grid,
+  .guide-section,
   .craft-steps-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .order-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--editorial-ivory);
+    border: 1px solid rgba(74, 44, 17, 0.22);
+    font-size: 1.15rem;
+    color: var(--sogan-brown);
   }
 }
 
@@ -1322,8 +1546,28 @@ a {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
   }
+  .nav-container {
+    gap: 0.5rem;
+  }
+  .nav-container .btn-glass {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
   .about-stats {
     grid-template-columns: 1fr;
+  }
+  .section-title {
+    font-size: 1.875rem;
+  }
+  .page-container {
+    padding: 2.5rem 1.25rem;
+  }
+  .detail-grid {
+    padding: 1.25rem;
+  }
+  .site-footer {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
   .brand-wordmark {
     font-size: 1.125rem;

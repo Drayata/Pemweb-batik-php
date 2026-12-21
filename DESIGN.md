@@ -104,7 +104,7 @@ The hero section is locked to `min-h-screen h-screen` with `overflow-hidden` and
    * **Horizontal Padding**: `px-5 sm:px-8 lg:px-12` | **Top Padding**: `pt-5 sm:pt-7`
    * **Left Cell**: Side-by-side `= MENU` button and `ID`/`EN` language toggle (`space-x-2`).
    * **Center Cell**: Centered `ATELIER PEKALONGAN` serif logo.
-   * **Right Cell**: Right-aligned `KONSULTASI PESANAN →` (`GET A CONSULTATION →`) button.
+   * **Right Cell**: Right-aligned `TANYA VIA WHATSAPP →` (`ASK ON WHATSAPP →`) button.
 
 2. **Main Content Perimeter Canvas (`z-10`, `flex-1`)**:
    * **Top-Left Quadrant**: Houses the 2-line display headline (`max-w-xl`), the dual-part outlined CTA button + circular arrow button (`mt-6 sm:mt-8`), and the interactive silk colorway switcher pill (`mt-5`).
@@ -127,6 +127,7 @@ The hero section is locked to `min-h-screen h-screen` with `overflow-hidden` and
 * **Icon Motion**: Right-pointing arrows translate `+2px` to `+4px` along the X-axis on group hover (`group-hover:translate-x-1`), while the two-line hamburger icon expands its lower bar from `66%` to `100%` width.
 
 ### 2. Dual-Part Hero CTA Control
+* **Primary CTA exception**: the one main action per dark surface (`BELANJA BATIK` in the hero, `BUKA WHATSAPP` in the consultation modal) uses the solid white `.btn-solid` fill at rest, so it stays legible over the photograph. All other controls keep the outlined resting state.
 * Mirrors the reference design by pairing a rectangular bordered text button (`px-6 py-3.5`) directly beside a detached circular icon button (`w-11 h-11 rounded-full border border-white/50`) separated by `gap-2.5` (`10px`).
 
 ### 3. Interactive Silk Colorway Switcher Pill
@@ -173,7 +174,7 @@ The hero section is locked to `min-h-screen h-screen` with `overflow-hidden` and
 ## 7. Responsive Breakpoint Strategy
 
 * **Mobile (`< 640px`)**:
-  * Header consultation button condenses label from `KONSULTASI PESANAN` to `KONSULTASI` (`CONSULT`).
+  * Header consultation button condenses label from `TANYA VIA WHATSAPP` to `TANYA` (`ASK`).
   * Hero headline scales to `36px` (`text-4xl`); central batik sculpture scales to `w-[310px] h-[54vh]` so top and bottom text layers never collide.
   * Bottom editorial description and craft media card stack vertically (`flex-col gap-6`).
 * **Tablet (`sm: 640px – 1023px`)**:
@@ -191,10 +192,10 @@ All text nodes tagged with `[data-i18n]` switch instantaneously via the header `
 | Key (`data-i18n`) | Indonesian (`id` — Default) | English (`en`) |
 | :--- | :--- | :--- |
 | `nav_menu` | `MENU` | `MENU` |
-| `nav_consult` | `KONSULTASI PESANAN` | `GET A CONSULTATION` |
-| `hero_title_1` | `Warisan seni` | `Heritage art` |
-| `hero_title_2` | `dalam balutan` | `draped in grace` |
-| `hero_cta` | `JELAJAHI KOLEKSI` | `EXPLORE COLLECTION` |
+| `nav_consult` | `TANYA VIA WHATSAPP` | `ASK ON WHATSAPP` |
+| `hero_title_1` | `Batik Pekalongan` | `Pekalongan batik,` |
+| `hero_title_2` | `tulis dan cap asli` | `hand-drawn and stamped` |
+| `hero_cta` | `BELANJA BATIK` | `SHOP BATIK` |
 | `swatch_label` | `Warna Kain:` | `Silk Tone:` |
 | `hero_desc` | `Batik tulis Pekalongan dirancang untuk Anda yang menghargai ketelitian tangan pengrajin dan keindahan motif pesisir dalam setiap momen istimewa.` | `Hand-drawn Pekalongan batik is crafted for those who cherish artisanal precision and coastal heritage motifs during quiet, meaningful moments.` |
 | `card_title` | `LIHAT PROSES BATIK '26` | `DISCOVER OUR CRAFT '26` |

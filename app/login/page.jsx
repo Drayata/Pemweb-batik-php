@@ -4,7 +4,7 @@ import Footer from "../../components/Footer.jsx";
 import { getUser } from "../../lib/auth.js";
 import { login } from "../admin/actions.js";
 
-export const metadata = { title: "Login Admin — Pesona Batik Pekalongan" };
+export const metadata = { title: "Login Admin — Pesona Batik Pekalongan", robots: { index: false } };
 
 export default async function Login({ searchParams }) {
   if (await getUser()) redirect("/admin");
@@ -42,7 +42,7 @@ export default async function Login({ searchParams }) {
 
           <div style={{ marginTop: "1.5rem", paddingTop: "1.25rem", borderTop: "1px solid rgba(74, 44, 17, 0.14)", fontSize: "0.82rem", display: "flex", justifyContent: "space-between" }}>
             <div></div>
-            <a href="/" style={{ color: "var(--sogan-gold)", fontWeight: 600 }}>← Katalog Publik</a>
+            <a href="/katalog" style={{ color: "var(--sogan-gold)", fontWeight: 600 }}>← Katalog Publik</a>
           </div>
         </div>
       </main>

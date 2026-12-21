@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { query } from "../../lib/db.js";
 import { encode } from "../../lib/session.js";
 import { requireAdmin } from "../../lib/auth.js";
+import { cekPassword, hashPassword } from "../../lib/password.js";
+import { normalWa } from "../../lib/wa.js";
 
 const IMG_DIR = path.join(process.cwd(), "assets/img");
 const IMG_EXT = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
@@ -35,12 +37,10 @@ function ambilProduk(f) {
 }
 
 export async function login(formData) {
-  const rows = await query("SELECT * FROM pengguna WHERE username=? AND password=?", [
-    formData.get("username"),
-    formData.get("password"),
-  ]);
-  if (rows.length === 0) redirect("/login?error=1");
-  (await cookies()).set("session", encode(rows[0].username), { httpOnly: true, sameSite: "lax", path: "/" });
+  const rows = await query("SELECT * FROM pengguna WHERE username=?", [String(formData.get("username"))]);
+  const user = rows.find((r) => cekPassword(String(formData.get("password")), r.password));
+  if (!user) redirect("/login?error=1");
+  (await cookies()).set("session", encode(user.username), { httpOnly: true, sameSite: "lax", path: "/" });
   redirect("/admin");
 }
 
@@ -75,4 +75,33 @@ export async function updateHero(formData) {
   await requireAdmin();
   await simpanGambar(formData.get("hero_gambar"), "hero.jpg");
   redirect("/admin");
+}
+
+export async function updateToko(formData) {
+  await requireAdmin();
+  const isi = (nama) => String(formData.get(nama) ?? "").trim();
+  const whatsapp = normalWa(isi("whatsapp"));
+  if (!whatsapp) redirect("/admin/pengaturan?status=wa");
+  const instagram = isi("instagram").replace(/^@/, "");
+  if (!/^[\w.]*$/.test(instagram)) redirect("/admin/pengaturan?status=ig");
+
+  const lainnya = ["email", "alamat", "jam_buka", "pengiriman", "retur"].map((k) => [k, isi(k)]);
+  await query("REPLACE INTO pengaturan (kunci, nilai) VALUES ?", [
+    [["whatsapp", whatsapp], ["instagram", instagram], ...lainnya],
+  ]);
+  redirect("/admin/pengaturan?status=tersimpan");
+}
+
+export async function gantiPassword(formData) {
+  const username = await requireAdmin();
+  const baru = String(formData.get("password_baru"));
+  if (baru.length < 8) redirect("/admin/pengaturan?status=pendek");
+  if (baru !== formData.get("konfirmasi_password")) redirect("/admin/pengaturan?status=beda");
+
+  const rows = await query("SELECT password FROM pengguna WHERE username=?", [username]);
+  if (!rows.some((r) => cekPassword(String(formData.get("password_lama")), r.password))) {
+    redirect("/admin/pengaturan?status=lama");
+  }
+  await query("UPDATE pengguna SET password=? WHERE username=?", [hashPassword(baru), username]);
+  redirect("/admin/pengaturan?status=password");
 }

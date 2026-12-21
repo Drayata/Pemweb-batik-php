@@ -29,6 +29,13 @@ CREATE TABLE IF NOT EXISTS `produk` (
   PRIMARY KEY (`id`)
 );
 
+-- 3. Pengaturan Toko (diisi pemilik lewat /admin/pengaturan)
+CREATE TABLE IF NOT EXISTS `pengaturan` (
+  `kunci` varchar(50) NOT NULL,
+  `nilai` varchar(1000) NOT NULL,
+  PRIMARY KEY (`kunci`)
+);
+
 -- Initial dummy data (Minimum 3 products)
 INSERT INTO `produk` (`nama_batik`, `kategori`, `jenis_motif`, `bahan`, `ukuran`, `harga`, `stok`, `gambar`, `deskripsi`) VALUES
 ('Kemeja Batik Tulis Jlamprang Eksklusif', 'Kemeja Pria', 'Jlamprang', 'Katun Primisima', 'L, XL', 275000, 10, 'batik_jlamprang.jpg', 'Kemeja batik pria lengan panjang dengan motif khas Jlamprang Pekalongan. Dibuat menggunakan bahan katun primisima yang adem, halus, dan nyaman dipakai untuk acara formal maupun kerja.'),

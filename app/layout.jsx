@@ -1,7 +1,18 @@
 import "../assets/css/style.css";
+import { NAMA, SITE_URL, fotoOg } from "../lib/seo.js";
 
 export const metadata = {
-  title: "Pesona Batik Pekalongan — Atelier Pekalongan",
+  ...(SITE_URL && { metadataBase: new URL(SITE_URL) }),
+  title: "Jual Batik Pekalongan Tulis & Cap — Pesona Batik Pekalongan",
+  description:
+    "Beli kemeja, blouse, dan kain batik Pekalongan motif Jlamprang, Tujuh Rupa, dan Buketan. Harga dan stok tertera, pesan langsung lewat WhatsApp.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: NAMA,
+    images: [{ url: fotoOg("hero.jpg"), alt: "Kain batik Pekalongan pada gawangan kayu jati" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {

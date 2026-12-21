@@ -1,20 +1,36 @@
-import fs from "node:fs";
+import Image from "next/image";
 import Menu from "../components/Menu.jsx";
 import Footer from "../components/Footer.jsx";
-import { CraftButton, ConsultButton, CatalogControls } from "../components/Client.jsx";
+import JsonLd from "../components/JsonLd.jsx";
+import { CraftButton, ConsultButton } from "../components/Client.jsx";
+import ProductCard from "../components/ProductCard.jsx";
 import { query } from "../lib/db.js";
+import { rupiah, skemaToko } from "../lib/seo.js";
+import { getToko } from "../lib/toko.js";
+
+export const metadata = { alternates: { canonical: "/" } };
+
+const LANGKAH = [
+  ["Pilih Batik", "Bandingkan motif, bahan, ukuran, dan harga di katalog. Stok tertera di setiap produk."],
+  ["Isi Formulir", "Pilih ukuran dan jumlah, lalu tulis nama dan alamat. Total harga langsung terhitung."],
+  ["Kirim ke WhatsApp", "Pesanan Anda sudah tertulis rapi di chat. Tinggal tekan kirim."],
+  ["Bayar Setelah Pasti", "Kami pastikan stok dan ongkos kirim dulu. Cara pembayaran disepakati di chat."],
+];
 
 export default async function Home() {
-  const produk = await query("SELECT * FROM produk ORDER BY id DESC");
-  const heroVer = fs.existsSync("assets/img/hero.jpg") ? fs.statSync("assets/img/hero.jpg").mtimeMs : 1;
+  const toko = await getToko();
+  const produk = await query("SELECT * FROM produk ORDER BY stok > 0 DESC, id DESC LIMIT 3");
+  const [{ termurah }] = await query("SELECT MIN(harga) AS termurah FROM produk WHERE stok > 0");
 
   return (
     <>
+      <JsonLd data={skemaToko(toko)} />
+      <main>
       {/* FULL-BLEED 100VH IMAGE-ORIENTED HERO VIEWPORT */}
       <section className="hero-studio">
         {/* Full-Bleed Hero Image Layer */}
         <div className="hero-bg-media">
-          <img src={`/assets/img/hero.jpg?v=${heroVer}`} alt="Koleksi Utama Pesona Batik Pekalongan" className="hero-bg-image" />
+          <Image src="/assets/img/hero.jpg" alt="Kain batik Pekalongan motif merak dan bunga pada gawangan kayu, di samping canting dan malam" className="hero-bg-image" fill sizes="max(100vw, 178vh)" preload fetchPriority="high" />
         </div>
 
         {/* Cinematic Chiaroscuro Vignette Layer */}
@@ -44,24 +60,28 @@ export default async function Home() {
         <div className="hero-perimeter">
           {/* Top-Left Quadrant */}
           <div className="hero-top-left">
-            <span className="hero-eyebrow">PESONA BATIK PEKALONGAN • EST. PEKALONGAN</span>
+            <span className="hero-eyebrow">Kemeja, Blouse &amp; Kain Batik</span>
             <h1 className="hero-headline">
-              <span>Karya Autentik</span>
-              <span>Khas Pekalongan</span>
+              <span>Batik Pekalongan</span>{" "}
+              <span>tulis dan cap asli</span>
             </h1>
 
             <div className="dual-cta-group">
-              <a href="#katalog" className="btn-outline-hero">JELAJAHI KOLEKSI</a>
-              <a href="#katalog" className="btn-circle-hero" aria-label="Jelajahi Koleksi">
-                <span className="arrow-shift">↓</span>
+              <a href="/katalog" className="btn-outline-hero btn-solid">Belanja Batik</a>
+              {/* Pelengkap visual dari tautan di sebelahnya, jadi dilewati keyboard dan pembaca layar. */}
+              <a href="/katalog" className="btn-circle-hero btn-solid" aria-hidden="true" tabIndex={-1}>
+                <span className="arrow-shift">→</span>
               </a>
             </div>
+            <p className="hero-price-note">
+              {termurah && <>Mulai <strong>{rupiah(termurah)}</strong>. </>}Pesan tanpa daftar akun.
+            </p>
           </div>
 
           {/* Bottom Perimeter Row: Editorial Description & Floating Craft Card */}
           <div className="hero-bottom-row">
             <p className="hero-editorial-copy">
-              Batik tulis Pekalongan dirancang untuk Anda yang menghargai ketelitian tangan pengrajin dan keindahan motif pesisir dalam setiap momen istimewa.
+              Dikerjakan bersama pengrajin lokal Pekalongan. Cek harga, bahan, dan stoknya di sini, lalu pesan langsung lewat WhatsApp.
             </p>
 
             <CraftButton className="craft-media-card">
@@ -74,7 +94,7 @@ export default async function Home() {
                 </svg>
               </div>
               <div className="craft-meta">
-                <span className="craft-title">TAHAPAN MEMBATIK</span>
+                <span className="craft-title">Lihat Tahapan Membatik</span>
                 <span className="craft-sub">Canting &amp; Pewarna Alam</span>
               </div>
             </CraftButton>
@@ -84,7 +104,7 @@ export default async function Home() {
         {/* Bottom Hairline Footer Bar inside Hero */}
         <div className="hero-hairline-footer">
           <div className="hero-footer-inner">
-            <a href="#katalog">Explore  ↓</a>
+            <a href="#koleksi">Lihat Koleksi ↓</a>
             <div className="status-signature">
               <span className="status-dot"></span>
               <span>ATELIER PEKALONGAN</span>
@@ -93,52 +113,19 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* CURATED COLLECTION CATALOG SECTION */}
-      <section id="katalog" className="catalog-section">
+      {/* KOLEKSI TERBARU — katalog lengkap ada di /katalog */}
+      <section id="koleksi" className="catalog-section">
         <div className="section-header">
           <div>
-            <span className="eyebrow-gold">Katalog Resmi Pesona Batik Pekalongan</span>
-            <h2 className="section-title">Koleksi Warisan Pesisir</h2>
+            <span className="eyebrow-gold">Harga &amp; Stok Tertera</span>
+            <h2 className="section-title">Koleksi Batik Terbaru</h2>
           </div>
 
-          {/* Client-Side Search & Category Filter */}
-          <CatalogControls />
+          <a href="/katalog" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Lihat Semua Batik →</a>
         </div>
 
-        <div className="product-grid" id="productGrid">
-          {produk.map((data) => (
-            <article
-              key={data.id}
-              className="product-card"
-              data-nama={data.nama_batik}
-              data-motif={data.jenis_motif}
-              data-kategori={data.kategori}
-            >
-              <div className="product-img-wrap">
-                <span className="badge-kategori">{data.kategori}</span>
-                <img src={`/assets/img/${encodeURIComponent(data.gambar || "default.jpg")}`} alt={data.nama_batik} />
-              </div>
-
-              <div className="product-body">
-                <span className="product-motif">Motif {data.jenis_motif}</span>
-                <h3 className="product-title">{data.nama_batik}</h3>
-                <p className="product-meta">
-                  Bahan: <strong>{data.bahan}</strong> • Ukuran: <strong>{data.ukuran}</strong> • Stok: <strong>{data.stok} pcs</strong>
-                </p>
-
-                <div className="product-footer">
-                  <span className="product-price">Rp {data.harga.toLocaleString("id-ID")}</span>
-                  <a href={`/detail/${data.id}`} className="btn-primary-sogan">
-                    Lihat Detail &amp; Beli →
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div id="catalogEmptyNotice" className="alert-box" style={{ display: "none", marginTop: "2rem" }}>
-          Tidak ditemukan koleksi batik yang sesuai dengan pencarian Anda.
+        <div className="product-grid">
+          {produk.map((data) => <ProductCard key={data.id} data={data} />)}
         </div>
       </section>
 
@@ -147,65 +134,91 @@ export default async function Home() {
         <div className="about-inner">
           <div className="section-header">
             <div>
-              <span className="eyebrow-gold">Tentang Kami • Warisan Budaya UNESCO</span>
-              <h2 className="section-title">Tentang Pesona Batik Pekalongan</h2>
+              <span className="eyebrow-gold">Tentang Pesona Batik Pekalongan</span>
+              <h2 className="section-title">Batik Pesisir dari Tangan Pengrajin</h2>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-              <CraftButton className="btn-primary-sogan">Lihat Tahapan Membatik</CraftButton>
-              <ConsultButton motif="Buketan" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>
-                Konsultasi Pesanan →
-              </ConsultButton>
+              <CraftButton className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Lihat Tahapan Membatik</CraftButton>
             </div>
           </div>
 
           <div className="about-grid">
             <div className="about-story">
-              <h3 className="about-subtitle">Menjaga Ketekunan Tangan Pembatik Pesisir Kampung Kauman</h3>
+              <h3 className="about-subtitle">Dari Kampung Batik Kauman ke Lemari Anda</h3>
               <p>
-                <strong>Pesona Batik Pekalongan (Atelier Pekalongan)</strong> hadir sebagai ruang kurasi batik tulis dan cap asli dari jantung Kota Pekalongan, Jawa Tengah. Kami bekerja langsung bersama pengrajin lokal untuk merawat tradisi canting tembaga dan pencelupan warna soga alam yang diwariskan lintas generasi.
+                <strong>Pesona Batik Pekalongan (Atelier Pekalongan)</strong> menjual batik tulis dan batik cap dari Kota Pekalongan, Jawa Tengah. Kami bekerja langsung bersama pengrajin lokal yang masih memakai canting tembaga dan pewarna soga alam.
               </p>
               <p>
-                Berbeda dari batik pedalaman yang cenderung monokromatis, batik pesisir Pekalongan merayakan akulturasi budaya melalui perpaduan warna yang hidup, detail <em>isen-isen cecek</em> (titik malam) yang rapat, serta penggunaan kain Katun Primisima dan Mori Sutra pilihan.
+                Batik pesisir Pekalongan dikenal lewat warnanya yang cerah dan <em>isen-isen cecek</em> (titik malam) yang rapat. Pilih kemeja untuk kerja dan acara formal, blouse untuk sehari-hari, atau kain lembaran untuk bawahan kebaya. Batik Indonesia sendiri diakui UNESCO sebagai warisan budaya takbenda sejak 2009.
               </p>
 
               <div className="about-stats">
+                {termurah && (
+                  <div className="stat-item">
+                    <span className="stat-num">{rupiah(termurah)}</span>
+                    <span className="stat-label">Harga mulai, tertera di setiap produk</span>
+                  </div>
+                )}
                 <div className="stat-item">
-                  <span className="stat-num">100%</span>
-                  <span className="stat-label">Karya Pengrajin Lokal</span>
+                  <span className="stat-num">Tulis &amp; Cap</span>
+                  <span className="stat-label">Dikerjakan pengrajin lokal</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-num">3 Tahap</span>
-                  <span className="stat-label">Nyoret, Medel, Nglorod</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-num">Asli</span>
-                  <span className="stat-label">Katun Primisima &amp; Sutra</span>
+                  <span className="stat-num">1 Chat</span>
+                  <span className="stat-label">Stok, ongkir, dan pembayaran beres di WhatsApp</span>
                 </div>
               </div>
 
               <div className="about-workshop-box">
                 <strong>Galeri &amp; Rumah Produksi</strong>
-                <span>Kampung Batik Kauman, Jl. Hayam Wuruk No. 48, Kota Pekalongan, Jawa Tengah 51127 • Buka Setiap Hari (08.00 – 20.00 WIB)</span>
+                <span>{toko.alamat} • {toko.jam_buka}</span>
               </div>
             </div>
 
             <div className="about-pillars">
               <div className="pillar-card">
-                <h4 className="pillar-title">Motif Jlamprang — Filosofi Geometris</h4>
-                <p className="pillar-desc">Terinspirasi dari tenun patola dan kosmologi bintang teratai, melambangkan keharmonisan hubungan manusia dengan alam semesta.</p>
+                <h3 className="pillar-title">Motif Jlamprang: Geometris dan Tegas</h3>
+                <p className="pillar-desc">Terinspirasi dari kain patola, dengan susunan bintang dan teratai yang teratur. Pas untuk Anda yang ingin tampil rapi tanpa motif bunga.</p>
               </div>
               <div className="pillar-card">
-                <h4 className="pillar-title">Motif Tujuh Rupa — Kekayaan Hayati</h4>
-                <p className="pillar-desc">Memadukan ragam flora dan fauna pesisir dalam sapuan warna cerah sebagai simbol keterbukaan budaya masyarakat pelabuhan Pekalongan.</p>
+                <h3 className="pillar-title">Motif Tujuh Rupa: Cerah dan Ramai</h3>
+                <p className="pillar-desc">Flora dan fauna pesisir dalam warna cerah, hasil pertemuan budaya di kota pelabuhan. Pilihan untuk busana yang ingin jadi pusat perhatian.</p>
               </div>
               <div className="pillar-card">
-                <h4 className="pillar-title">Motif Buketan Pesisir — Keanggunan Klasik</h4>
-                <p className="pillar-desc">Rangkaian bunga mekar dengan detail burung hong dan kupu-kupu yang melambangkan kebahagiaan, kemakmuran, serta keanggunan abadi.</p>
+                <h3 className="pillar-title">Motif Buketan: Bunga yang Anggun</h3>
+                <p className="pillar-desc">Namanya berasal dari kata &ldquo;bouquet&rdquo;, rangkaian bunga yang berkembang pada masa kolonial Belanda. Cocok untuk kebaya dan busana pesta.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* CARA MEMESAN (#cara-pesan) */}
+      <section id="cara-pesan" className="catalog-section">
+        <div className="section-header">
+          <div>
+            <span className="eyebrow-gold">Tanpa Daftar Akun</span>
+            <h2 className="section-title">Cara Memesan Batik</h2>
+          </div>
+          <a href="/panduan" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Baca Tanya Jawab →</a>
+        </div>
+
+        <ol className="order-steps">
+          {LANGKAH.map(([judul, isi], i) => (
+            <li key={judul}>
+              <span className="order-num" aria-hidden="true">{i + 1}</span>
+              <h3 className="pillar-title">{judul}</h3>
+              <p className="pillar-desc">{isi}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="cta-row">
+          <a href="/katalog" className="btn-primary-sogan btn-lg">Belanja Batik →</a>
+          <ConsultButton className="action-link btn-lg">Tanya via WhatsApp</ConsultButton>
+        </div>
+      </section>
+      </main>
 
       <Footer />
     </>

@@ -16,9 +16,9 @@ export function CraftButton({ children, ...props }) {
   );
 }
 
-export function ConsultButton({ motif, children, ...props }) {
+export function ConsultButton({ motif, catatan, children, ...props }) {
   return (
-    <button type="button" {...props} onClick={() => openConsultWithMotif(motif)}>
+    <button type="button" {...props} onClick={() => openConsultWithMotif(motif, catatan)}>
       {children}
     </button>
   );
@@ -47,6 +47,7 @@ export function CatalogControls() {
 }
 
 export function CheckoutForm({ data }) {
+  const ukuran = data.ukuran.split(",").map((u) => u.trim()).filter(Boolean);
   return (
     <form onSubmit={checkoutWhatsApp}>
       <input type="hidden" id="namaBatik" defaultValue={data.nama_batik} />
@@ -55,7 +56,9 @@ export function CheckoutForm({ data }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
         <div className="form-group">
           <label htmlFor="ukuran">Pilih Ukuran</label>
-          <input type="text" id="ukuran" name="ukuran" className="form-control" defaultValue={data.ukuran} required />
+          <select id="ukuran" name="ukuran" className="form-control" required>
+            {ukuran.map((u) => <option key={u}>{u}</option>)}
+          </select>
         </div>
 
         <div className="form-group">
@@ -75,31 +78,32 @@ export function CheckoutForm({ data }) {
       </div>
 
       <div className="form-group">
-        <label htmlFor="nama_pembeli">Nama Pembeli</label>
-        <input type="text" id="nama_pembeli" name="nama_pembeli" className="form-control" placeholder="Masukkan nama lengkap Anda" required />
+        <label htmlFor="nama_pembeli">Nama Anda</label>
+        <input type="text" id="nama_pembeli" name="nama_pembeli" className="form-control" placeholder="Nama lengkap" autoComplete="name" required />
       </div>
 
       <div className="form-group">
-        <label htmlFor="alamat">Alamat Pengiriman Lengkap</label>
+        <label htmlFor="alamat">Alamat Pengiriman</label>
         <textarea
           id="alamat"
           name="alamat"
           className="form-control"
           rows={2}
+          autoComplete="street-address"
           placeholder="Jl. Nusantara No. 10, Kecamatan, Kota, Kode Pos"
           required
         ></textarea>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.9rem 1rem", background: "var(--sandstone-card)", marginBottom: "1rem" }}>
-        <span style={{ fontSize: "0.78rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.12em" }}>Estimasi Total Harga:</span>
-        <strong id="totalHargaDisplay" style={{ fontSize: "1.25rem", color: "var(--sogan-brown)" }}>
+        <span style={{ fontSize: "0.78rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.12em" }}>Total, belum termasuk ongkir</span>
+        <strong id="totalHargaDisplay" style={{ fontSize: "1.25rem", color: "var(--sogan-brown)", whiteSpace: "nowrap" }}>
           Rp {Number(data.harga).toLocaleString("id-ID")}
         </strong>
       </div>
 
-      <button type="submit" className="btn-primary-sogan" style={{ width: "100%", padding: "1rem" }}>
-        Pesan Sekarang via WhatsApp →
+      <button type="submit" className="btn-primary-sogan" style={{ width: "100%", padding: "1.1rem", fontSize: "0.875rem" }}>
+        Pesan via WhatsApp →
       </button>
     </form>
   );
