@@ -14,10 +14,11 @@ export default async function Footer() {
           <p>{toko.jam_buka} • WhatsApp <a href={`https://wa.me/${toko.whatsapp}`} target="_blank" rel="noreferrer">{formatWa(toko.whatsapp)}</a></p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem 1.5rem", alignItems: "center" }}>
-          <a href="/katalog">Katalog Batik</a>
-          <a href="/#tentang">Tentang Kami</a>
-          <a href="/panduan">Perawatan &amp; Tanya Jawab</a>
-          <a href="/kontak">Kontak &amp; Alamat</a>
+          <a href="/katalog">Koleksi</a>
+          <a href="/seragam">Seragam &amp; Grosir</a>
+          <a href="/tentang">Tentang Kami</a>
+          <a href="/panduan">Cara Pesan &amp; FAQ</a>
+          <a href="/kontak">Kontak &amp; Lokasi</a>
         </div>
         <div>© {new Date().getFullYear()} Pesona Batik Pekalongan. Hak cipta dilindungi.</div>
       </div>

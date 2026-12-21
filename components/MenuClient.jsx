@@ -1,5 +1,17 @@
 "use client";
 import { toggleDrawer, toggleModal, openConsultWithMotif, submitConsultation } from "../lib/script.js";
+import { TAHAP } from "../lib/tahap.js";
+import { CartLink } from "./Keranjang.jsx";
+
+const HALAMAN = [
+  ["/", "Beranda"],
+  ["/katalog", "Koleksi"],
+  ["/seragam", "Seragam & Grosir"],
+  ["/tentang", "Tentang Kami"],
+  ["/panduan", "Cara Pesan & FAQ"],
+  ["/kontak", "Kontak & Lokasi"],
+  ["/keranjang", "Keranjang"],
+];
 
 export default function MenuClient({ whatsapp, whatsappTampil, alamat }) {
   return (
@@ -23,10 +35,10 @@ export default function MenuClient({ whatsapp, whatsappTampil, alamat }) {
                 <span></span>
                 <span></span>
               </span>
-              <span>MENU</span>
+              <span className="hide-mobile">MENU</span>
             </button>
-            <a href="/katalog" className="btn-glass hide-mobile">Katalog</a>
-            <a href="/#tentang" className="btn-glass hide-mobile">Tentang</a>
+            <a href="/katalog" className="btn-glass hide-compact">Koleksi</a>
+            <a href="/seragam" className="btn-glass hide-compact">Seragam</a>
           </div>
 
           <div className="nav-center">
@@ -37,8 +49,9 @@ export default function MenuClient({ whatsapp, whatsappTampil, alamat }) {
           </div>
 
           <div className="nav-right">
+            <CartLink />
             <button type="button" className="btn-glass" onClick={() => openConsultWithMotif()} aria-label="Tanya via WhatsApp">
-              <span>TANYA<span className="hide-mobile"> VIA WHATSAPP</span></span>
+              <span>TANYA<span className="hide-compact"> VIA WHATSAPP</span></span>
               <span className="arrow-shift hide-mobile">→</span>
             </button>
           </div>
@@ -58,27 +71,9 @@ export default function MenuClient({ whatsapp, whatsappTampil, alamat }) {
           </div>
 
           <ul className="drawer-nav">
-            <li>
-              <a href="/katalog" onClick={() => toggleDrawer(false)}>
-                <span>Belanja Batik</span>
-              </a>
-            </li>
-            <li>
-              <a href="/#tentang" onClick={() => toggleDrawer(false)}>
-                <span>Tentang Kami</span>
-              </a>
-            </li>
-            <li>
-              <a href="#proses" onClick={(e) => { e.preventDefault(); toggleDrawer(false); toggleModal("craft-modal", true); }}>
-                <span>Tahapan Membatik</span>
-              </a>
-            </li>
-            <li>
-              <a href="/panduan"><span>Panduan &amp; Perawatan</span></a>
-            </li>
-            <li>
-              <a href="/kontak"><span>Kontak &amp; Galeri</span></a>
-            </li>
+            {HALAMAN.map(([href, nama]) => (
+              <li key={href}><a href={href}><span>{nama}</span></a></li>
+            ))}
             <li>
               <a href="#konsultasi" onClick={(e) => { e.preventDefault(); toggleDrawer(false); openConsultWithMotif(); }}>
                 <span>Tanya via WhatsApp</span>
@@ -150,18 +145,12 @@ export default function MenuClient({ whatsapp, whatsappTampil, alamat }) {
           </div>
 
           <div className="craft-steps-grid">
-            <div className="craft-step-card">
-              <h4 className="craft-step-title">Nyoret &amp; Canting</h4>
-              <p className="craft-step-desc">Tahap awal melukis pola di atas kain mori primisima atau sutra menggunakan malam (lilin) panas dan canting tembaga berukir halus untuk membentuk detail isen-isen cecek.</p>
-            </div>
-            <div className="craft-step-card">
-              <h4 className="craft-step-title">Medel &amp; Nyoga</h4>
-              <p className="craft-step-desc">Tahap pewarnaan berlapis menggunakan pewarna alam soga kayu tingi, jambal, tegeran, serta fermentasi daun tarum (indigo) khas pesisir Pekalongan.</p>
-            </div>
-            <div className="craft-step-card">
-              <h4 className="craft-step-title">Nglorod</h4>
-              <p className="craft-step-desc">Tahap penyelesaian berupa peluruhan lilin malam dalam air mendidih hingga menampakkan kontras garis motif yang tajam, dilanjutkan penjemuran teduh alami.</p>
-            </div>
+            {TAHAP.map(([judul, isi]) => (
+              <div key={judul} className="craft-step-card">
+                <h4 className="craft-step-title">{judul}</h4>
+                <p className="craft-step-desc">{isi}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

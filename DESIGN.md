@@ -127,7 +127,7 @@ The hero section is locked to `min-h-screen h-screen` with `overflow-hidden` and
 * **Icon Motion**: Right-pointing arrows translate `+2px` to `+4px` along the X-axis on group hover (`group-hover:translate-x-1`), while the two-line hamburger icon expands its lower bar from `66%` to `100%` width.
 
 ### 2. Dual-Part Hero CTA Control
-* **Primary CTA exception**: the one main action per dark surface (`BELANJA BATIK` in the hero, `BUKA WHATSAPP` in the consultation modal) uses the solid white `.btn-solid` fill at rest, so it stays legible over the photograph. All other controls keep the outlined resting state.
+* **Primary CTA exception**: the one main action per dark surface (`LIHAT KOLEKSI` in the hero, `BUKA WHATSAPP` in the consultation modal) uses the solid white `.btn-solid` fill at rest, so it stays legible over the photograph. All other controls keep the outlined resting state.
 * Mirrors the reference design by pairing a rectangular bordered text button (`px-6 py-3.5`) directly beside a detached circular icon button (`w-11 h-11 rounded-full border border-white/50`) separated by `gap-2.5` (`10px`).
 
 ### 3. Interactive Silk Colorway Switcher Pill
@@ -174,6 +174,7 @@ The hero section is locked to `min-h-screen h-screen` with `overflow-hidden` and
 ## 7. Responsive Breakpoint Strategy
 
 * **Mobile (`< 640px`)**:
+  * Header menu button shows only its two-line icon, and the cart button shows only its icon and item count.
   * Header consultation button condenses label from `TANYA VIA WHATSAPP` to `TANYA` (`ASK`).
   * Hero headline scales to `36px` (`text-4xl`); central batik sculpture scales to `w-[310px] h-[54vh]` so top and bottom text layers never collide.
   * Bottom editorial description and craft media card stack vertically (`flex-col gap-6`).
@@ -195,7 +196,7 @@ All text nodes tagged with `[data-i18n]` switch instantaneously via the header `
 | `nav_consult` | `TANYA VIA WHATSAPP` | `ASK ON WHATSAPP` |
 | `hero_title_1` | `Batik Pekalongan` | `Pekalongan batik,` |
 | `hero_title_2` | `tulis dan cap asli` | `hand-drawn and stamped` |
-| `hero_cta` | `BELANJA BATIK` | `SHOP BATIK` |
+| `hero_cta` | `LIHAT KOLEKSI` | `VIEW COLLECTION` |
 | `swatch_label` | `Warna Kain:` | `Silk Tone:` |
 | `hero_desc` | `Batik tulis Pekalongan dirancang untuk Anda yang menghargai ketelitian tangan pengrajin dan keindahan motif pesisir dalam setiap momen istimewa.` | `Hand-drawn Pekalongan batik is crafted for those who cherish artisanal precision and coastal heritage motifs during quiet, meaningful moments.` |
 | `card_title` | `LIHAT PROSES BATIK '26` | `DISCOVER OUR CRAFT '26` |

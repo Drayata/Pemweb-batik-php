@@ -3,15 +3,17 @@ import Footer from "../../components/Footer.jsx";
 import ProductCard from "../../components/ProductCard.jsx";
 import { CatalogControls, ConsultButton } from "../../components/Client.jsx";
 import { query } from "../../lib/db.js";
+import { daftarUkuran } from "../../lib/teks.js";
 
 export const metadata = {
-  title: "Katalog Kemeja, Blouse & Kain Batik — Pesona Batik Pekalongan",
-  description: "Lihat harga dan stok kemeja batik pria, blouse wanita, dan kain batik Pekalongan. Cari menurut motif atau kategori, lalu pesan lewat WhatsApp.",
+  title: "Koleksi Kemeja, Blouse & Kain Batik — Pesona Batik Pekalongan",
+  description: "Lihat harga dan stok kemeja batik pria, blouse wanita, dan kain batik Pekalongan. Saring menurut kategori, teknik, ukuran, dan harga, lalu pesan lewat WhatsApp.",
   alternates: { canonical: "/katalog" },
 };
 
 export default async function Katalog() {
   const produk = await query("SELECT * FROM produk ORDER BY stok > 0 DESC, id DESC");
+  const ukuran = [...new Set(produk.flatMap((p) => daftarUkuran(p.ukuran)))];
 
   return (
     <div className="subpage-body">
@@ -21,17 +23,17 @@ export default async function Katalog() {
         <div className="section-header">
           <div>
             <span className="eyebrow-gold">Harga &amp; Stok Tertera</span>
-            <h1 className="section-title">Katalog Batik Pekalongan</h1>
+            <h1 className="section-title">Koleksi Batik Pekalongan</h1>
           </div>
-          <CatalogControls />
         </div>
+        <CatalogControls ukuran={ukuran} />
 
         <div className="product-grid">
           {produk.map((data) => <ProductCard key={data.id} data={data} />)}
         </div>
 
         <div id="catalogEmptyNotice" className="alert-box" role="status" style={{ display: "none", marginTop: "2rem" }}>
-          Tidak ada batik yang cocok. Coba kata lain, atau tanyakan stoknya kepada kami di bawah ini.
+          Tidak ada batik yang cocok. Coba ubah saringannya, atau tanyakan stoknya kepada kami di bawah ini.
         </div>
 
         <section className="cta-band">

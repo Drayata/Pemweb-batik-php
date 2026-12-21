@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS `produk` (
   `stok` int(11) NOT NULL,
   `gambar` varchar(255) NOT NULL,
   `deskripsi` varchar(1000) NOT NULL,
+  `teknik` varchar(20) NOT NULL DEFAULT '',
+  `terlaris` tinyint(1) NOT NULL DEFAULT 0,
+  `foto_model` varchar(255) NOT NULL DEFAULT '',
+  `foto_kain` varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
 );
 
@@ -37,7 +41,7 @@ CREATE TABLE IF NOT EXISTS `pengaturan` (
 );
 
 -- Initial dummy data (Minimum 3 products)
-INSERT INTO `produk` (`nama_batik`, `kategori`, `jenis_motif`, `bahan`, `ukuran`, `harga`, `stok`, `gambar`, `deskripsi`) VALUES
-('Kemeja Batik Tulis Jlamprang Eksklusif', 'Kemeja Pria', 'Jlamprang', 'Katun Primisima', 'L, XL', 275000, 10, 'batik_jlamprang.jpg', 'Kemeja batik pria lengan panjang dengan motif khas Jlamprang Pekalongan. Dibuat menggunakan bahan katun primisima yang adem, halus, dan nyaman dipakai untuk acara formal maupun kerja.'),
-('Blouse Batik Cap Tujuh Rupa Modern', 'Blouse Wanita', 'Tujuh Rupa', 'Katun Prima', 'M, L', 185000, 15, 'batik_tujuhrupa.jpg', 'Blouse wanita elegan dengan perpaduan warna cerah khas pesisir Pekalongan. Motif Tujuh Rupa melambangkan kekayaan alam dan akulturasi budaya yang anggun.'),
-('Kain Batik Pesisir Buketan Halus', 'Kain Batik', 'Buketan', 'Mori Sutra', '200x115 cm', 320000, 5, 'batik_buketan.jpg', 'Kain lembaran batik tulis kombinasi cap dengan motif bunga Buketan klasik. Cocok dijadikan bawahan kebaya atau dijahit menjadi busana pesta.');
+INSERT INTO `produk` (`nama_batik`, `kategori`, `jenis_motif`, `bahan`, `ukuran`, `harga`, `stok`, `gambar`, `deskripsi`, `teknik`, `terlaris`, `foto_model`, `foto_kain`) VALUES
+('Kemeja Batik Tulis Jlamprang Eksklusif', 'Kemeja Pria', 'Jlamprang', 'Katun Primisima', 'L, XL', 275000, 10, 'batik_jlamprang.jpg', 'Kemeja batik pria lengan panjang dengan motif khas Jlamprang Pekalongan. Dibuat menggunakan bahan katun primisima yang adem, halus, dan nyaman dipakai untuk acara formal maupun kerja.', 'Tulis', 1, 'Elegant Jlamprang Batik Portrait.png', 'closeup_jlamprang.jpg'),
+('Blouse Batik Cap Tujuh Rupa Modern', 'Blouse Wanita', 'Tujuh Rupa', 'Katun Prima', 'M, L', 185000, 15, 'batik_tujuhrupa.jpg', 'Blouse wanita elegan dengan perpaduan warna cerah khas pesisir Pekalongan. Motif Tujuh Rupa melambangkan kekayaan alam dan akulturasi budaya yang anggun.', 'Cap', 1, 'Elegant Batik Portrait with Dramatic Shadows.png', 'closeup_tujuhrupa.jpg'),
+('Kain Batik Pesisir Buketan Halus', 'Kain Batik', 'Buketan', 'Mori Sutra', '200x115 cm', 320000, 5, 'batik_buketan.jpg', 'Kain lembaran batik tulis kombinasi cap dengan motif bunga Buketan klasik. Cocok dijadikan bawahan kebaya atau dijahit menjadi busana pesta.', 'Kombinasi', 1, 'Coastal Buketan Batik Display.png', 'closeup_buketan.jpg');

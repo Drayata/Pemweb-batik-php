@@ -4,22 +4,26 @@ import Footer from "../components/Footer.jsx";
 import JsonLd from "../components/JsonLd.jsx";
 import { CraftButton, ConsultButton } from "../components/Client.jsx";
 import ProductCard from "../components/ProductCard.jsx";
+import OrderSteps from "../components/OrderSteps.jsx";
 import { query } from "../lib/db.js";
 import { rupiah, skemaToko } from "../lib/seo.js";
+import { baris } from "../lib/teks.js";
 import { getToko } from "../lib/toko.js";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-const LANGKAH = [
-  ["Pilih Batik", "Bandingkan motif, bahan, ukuran, dan harga di katalog. Stok tertera di setiap produk."],
-  ["Isi Formulir", "Pilih ukuran dan jumlah, lalu tulis nama dan alamat. Total harga langsung terhitung."],
-  ["Kirim ke WhatsApp", "Pesanan Anda sudah tertulis rapi di chat. Tinggal tekan kirim."],
-  ["Bayar Setelah Pasti", "Kami pastikan stok dan ongkos kirim dulu. Cara pembayaran disepakati di chat."],
+const KEUNGGULAN = [
+  ["Harga dan Stok Terbuka", "Setiap batik mencantumkan harga dan jumlah stoknya. Anda tidak perlu bertanya dulu untuk tahu."],
+  ["Teknik Disebut Jelas", "Tulis, cap, atau kombinasi tertera di setiap produk, jadi Anda tahu apa yang dibayar."],
+  ["Pesan Tanpa Daftar Akun", "Isi nama dan alamat sekali, lalu pesanan terkirim lewat WhatsApp."],
+  ["Bayar Setelah Pasti", "Kami pastikan stok dan ongkos kirim dulu. Setelah itu baru Anda membayar."],
 ];
 
 export default async function Home() {
   const toko = await getToko();
-  const produk = await query("SELECT * FROM produk ORDER BY stok > 0 DESC, id DESC LIMIT 3");
+  const testimoni = baris(toko.testimoni);
+  const terlaris = await query("SELECT * FROM produk WHERE terlaris = 1 ORDER BY stok > 0 DESC, id DESC LIMIT 3");
+  const produk = terlaris.length ? terlaris : await query("SELECT * FROM produk ORDER BY stok > 0 DESC, id DESC LIMIT 3");
   const [{ termurah }] = await query("SELECT MIN(harga) AS termurah FROM produk WHERE stok > 0");
 
   return (
@@ -67,7 +71,7 @@ export default async function Home() {
             </h1>
 
             <div className="dual-cta-group">
-              <a href="/katalog" className="btn-outline-hero btn-solid">Belanja Batik</a>
+              <a href="/katalog" className="btn-outline-hero btn-solid">Lihat Koleksi</a>
               {/* Pelengkap visual dari tautan di sebelahnya, jadi dilewati keyboard dan pembaca layar. */}
               <a href="/katalog" className="btn-circle-hero btn-solid" aria-hidden="true" tabIndex={-1}>
                 <span className="arrow-shift">→</span>
@@ -104,7 +108,7 @@ export default async function Home() {
         {/* Bottom Hairline Footer Bar inside Hero */}
         <div className="hero-hairline-footer">
           <div className="hero-footer-inner">
-            <a href="#koleksi">Lihat Koleksi ↓</a>
+            <a href="#koleksi">Gulir untuk Menjelajahi ↓</a>
             <div className="status-signature">
               <span className="status-dot"></span>
               <span>ATELIER PEKALONGAN</span>
@@ -113,12 +117,12 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* KOLEKSI TERBARU — katalog lengkap ada di /katalog */}
+      {/* PRODUK TERLARIS — ditandai pemilik di /admin. Belum ada yang ditandai: tampilkan yang terbaru. */}
       <section id="koleksi" className="catalog-section">
         <div className="section-header">
           <div>
             <span className="eyebrow-gold">Harga &amp; Stok Tertera</span>
-            <h2 className="section-title">Koleksi Batik Terbaru</h2>
+            <h2 className="section-title">{terlaris.length ? "Produk Terlaris" : "Koleksi Batik Terbaru"}</h2>
           </div>
 
           <a href="/katalog" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Lihat Semua Batik →</a>
@@ -129,69 +133,47 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* CULTURAL HERITAGE / ABOUT US SECTION (#tentang) */}
+      {/* KEUNGGULAN (#tentang) — cerita lengkap ada di /tentang */}
       <section id="tentang" className="about-section">
         <div className="about-inner">
           <div className="section-header">
             <div>
-              <span className="eyebrow-gold">Tentang Pesona Batik Pekalongan</span>
-              <h2 className="section-title">Batik Pesisir dari Tangan Pengrajin</h2>
+              <span className="eyebrow-gold">Mengapa Belanja di Sini</span>
+              <h2 className="section-title">Batik Pekalongan Tanpa Tebak-tebakan</h2>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-              <CraftButton className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Lihat Tahapan Membatik</CraftButton>
-            </div>
+            <a href="/tentang" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Kenali Kami →</a>
           </div>
 
-          <div className="about-grid">
-            <div className="about-story">
-              <h3 className="about-subtitle">Dari Kampung Batik Kauman ke Lemari Anda</h3>
-              <p>
-                <strong>Pesona Batik Pekalongan (Atelier Pekalongan)</strong> menjual batik tulis dan batik cap dari Kota Pekalongan, Jawa Tengah. Kami bekerja langsung bersama pengrajin lokal yang masih memakai canting tembaga dan pewarna soga alam.
-              </p>
-              <p>
-                Batik pesisir Pekalongan dikenal lewat warnanya yang cerah dan <em>isen-isen cecek</em> (titik malam) yang rapat. Pilih kemeja untuk kerja dan acara formal, blouse untuk sehari-hari, atau kain lembaran untuk bawahan kebaya. Batik Indonesia sendiri diakui UNESCO sebagai warisan budaya takbenda sejak 2009.
-              </p>
-
-              <div className="about-stats">
-                {termurah && (
-                  <div className="stat-item">
-                    <span className="stat-num">{rupiah(termurah)}</span>
-                    <span className="stat-label">Harga mulai, tertera di setiap produk</span>
-                  </div>
-                )}
-                <div className="stat-item">
-                  <span className="stat-num">Tulis &amp; Cap</span>
-                  <span className="stat-label">Dikerjakan pengrajin lokal</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-num">1 Chat</span>
-                  <span className="stat-label">Stok, ongkir, dan pembayaran beres di WhatsApp</span>
-                </div>
+          <div className="pillar-grid">
+            {KEUNGGULAN.map(([judul, isi]) => (
+              <div key={judul} className="pillar-card">
+                <h3 className="pillar-title">{judul}</h3>
+                <p className="pillar-desc">{isi}</p>
               </div>
-
-              <div className="about-workshop-box">
-                <strong>Galeri &amp; Rumah Produksi</strong>
-                <span>{toko.alamat} • {toko.jam_buka}</span>
-              </div>
-            </div>
-
-            <div className="about-pillars">
-              <div className="pillar-card">
-                <h3 className="pillar-title">Motif Jlamprang: Geometris dan Tegas</h3>
-                <p className="pillar-desc">Terinspirasi dari kain patola, dengan susunan bintang dan teratai yang teratur. Pas untuk Anda yang ingin tampil rapi tanpa motif bunga.</p>
-              </div>
-              <div className="pillar-card">
-                <h3 className="pillar-title">Motif Tujuh Rupa: Cerah dan Ramai</h3>
-                <p className="pillar-desc">Flora dan fauna pesisir dalam warna cerah, hasil pertemuan budaya di kota pelabuhan. Pilihan untuk busana yang ingin jadi pusat perhatian.</p>
-              </div>
-              <div className="pillar-card">
-                <h3 className="pillar-title">Motif Buketan: Bunga yang Anggun</h3>
-                <p className="pillar-desc">Namanya berasal dari kata &ldquo;bouquet&rdquo;, rangkaian bunga yang berkembang pada masa kolonial Belanda. Cocok untuk kebaya dan busana pesta.</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* TESTIMONI — tampil setelah pemilik mengisinya di /admin/pengaturan */}
+      {testimoni.length > 0 && (
+        <section id="testimoni" className="catalog-section">
+          <div className="section-header">
+            <div>
+              <span className="eyebrow-gold">Kata Pelanggan</span>
+              <h2 className="section-title">Pengalaman Mereka yang Sudah Memesan</h2>
+            </div>
+          </div>
+          <div className="quote-grid">
+            {testimoni.map(([nama, kota, isi]) => (
+              <figure key={nama + isi}>
+                <blockquote>{isi}</blockquote>
+                <figcaption><strong>{nama}</strong>, {kota}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* CARA MEMESAN (#cara-pesan) */}
       <section id="cara-pesan" className="catalog-section">
@@ -200,21 +182,13 @@ export default async function Home() {
             <span className="eyebrow-gold">Tanpa Daftar Akun</span>
             <h2 className="section-title">Cara Memesan Batik</h2>
           </div>
-          <a href="/panduan" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Baca Tanya Jawab →</a>
+          <a href="/panduan" className="action-link" style={{ padding: "0.7rem 1.2rem" }}>Baca Panduan &amp; FAQ →</a>
         </div>
 
-        <ol className="order-steps">
-          {LANGKAH.map(([judul, isi], i) => (
-            <li key={judul}>
-              <span className="order-num" aria-hidden="true">{i + 1}</span>
-              <h3 className="pillar-title">{judul}</h3>
-              <p className="pillar-desc">{isi}</p>
-            </li>
-          ))}
-        </ol>
+        <OrderSteps />
 
         <div className="cta-row">
-          <a href="/katalog" className="btn-primary-sogan btn-lg">Belanja Batik →</a>
+          <a href="/katalog" className="btn-primary-sogan btn-lg">Lihat Koleksi →</a>
           <ConsultButton className="action-link btn-lg">Tanya via WhatsApp</ConsultButton>
         </div>
       </section>

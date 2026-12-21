@@ -1,242 +1,186 @@
 # Product Requirements Document (PRD)
 
-**Project Name:** Pekalongan Batik Catalog & Product Management System ("Pesona Batik Pekalongan")  
-**Tech Stack:** HTML5, Native CSS3, Vanilla JavaScript, Native PHP (Procedural), MySQL/MariaDB  
-**Environment:** XAMPP on Linux Fedora (`/opt/lampp/htdocs/batik_pekalongan`)  
-**Code Standard Reference:** University Web Programming Lab Modules (Module 5 Basic PHP, Module 6 PHP CRUD `mysqli`, Module 7 PHP Session & Authentication)
+**Project Name:** Pesona Batik Pekalongan (display brand: "Atelier Pekalongan")  
+**Product:** Batik catalog with WhatsApp ordering, and an admin dashboard for the shop owner  
+**Tech Stack:** Next.js 16 (App Router, JavaScript), React 19, MySQL/MariaDB through `mysql2`, native CSS  
+**Last Updated:** 2026-12-21
+
+This version replaces the original PRD, which specified a procedural PHP application for XAMPP. The PHP code has been removed and the site now runs on Next.js. The original text is in git history (`git show 1a4454c:PRD.md`). Setup and deployment steps are in [README.md](README.md), and the visual specification is in [DESIGN.md](DESIGN.md).
 
 ---
 
-## 1. Feasibility Analysis & Project Constraints
+## 1. Overview
 
-This document is strictly tailored to match the student's university lab modules (Modules 5, 6, and 7). **CRITICAL INSTRUCTION FOR AI AGENT / DEVELOPER:** Do not use advanced techniques, frameworks, or abstractions outside the boundaries listed below. The codebase must remain 100% aligned with introductory procedural PHP lab standards so the student can easily explain every line of code during grading.
+### A. Purpose
 
-### A. MANDATORY Coding Standards (Per Lab Modules):
-1. **PHP Programming Paradigm:** Strictly procedural PHP. **DO NOT** use Object-Oriented Programming (`class`, `new`), PDO, prepared statements, or modern MVC/Routing patterns.
-2. **Database Connection & Queries:** Must use procedural `mysqli` functions exactly as taught in Module 6:
-   * `mysqli_connect("localhost", "root", "", "db_batik")`
-   * `mysqli_query($koneksi, "...")`
-   * `mysqli_fetch_array($result)` inside a `while` loop
-3. **Page Modularity:** Use `include('filename.php');` or `include("filename.php");` (Per Module 5 Experiment 3).
-4. **Authentication & State Management:** Use `session_start()`, `$_SESSION['username']`, `session_unset()`, and `session_destroy()` (Per Module 7). Passwords are stored and verified as plain strings in SQL queries to match Module 6 & 7 lab examples.
-5. **Data Passing Between Pages:** Use `$_POST` for form submissions and `$_GET['id']` in URL query parameters for Edit, Delete, and Product Detail actions (Per Module 6).
-6. **Page Redirection:** Use `header("Location: filename.php");` (Per Modules 6 & 7).
+Let customers see what batik is available, at what price, and order it in a few steps through WhatsApp. Let the owner keep the catalog and shop details current without touching code.
 
-### B. Out-of-Scope / Simplified Features:
-1. **No Shopping Cart or Payment Gateway:** Because multi-table transaction state and external APIs (cURL) are not covered in the modules, purchasing will use **Direct Checkout via WhatsApp** per product.
-2. **No CSS/JS Frameworks:** **DO NOT** use Bootstrap, Tailwind, or jQuery. All styling must use pure Native CSS3 (`style.css`) with basic Flexbox/Grid, and client-side interactivity must use Vanilla JavaScript (`script.js`).
-3. **Simple Image Upload:** Handle product images using basic `$_FILES` and `move_uploaded_file()`, with a fallback to `default.jpg` if no file is uploaded.
+### B. Users
+
+| User | Needs |
+| :--- | :--- |
+| **Customer** | Compare motif, material, size, price and stock. Order or ask a question without creating an account. |
+| **Shop owner / admin** | Manage products, photos, stock and shop information. Receive complete orders in WhatsApp. |
+
+### C. Constraints
+
+1. The public site and the admin dashboard are in Indonesian.
+2. Styling uses native CSS in one file. No Bootstrap, Tailwind or jQuery.
+3. Database table and column names stay in Indonesian (`pengguna`, `produk`, `pengaturan`).
+4. SQL values from users are always passed as query parameters, never joined into the query string.
+
+### D. Out of Scope
+
+1. **Online payment processing.** The buyer picks QRIS, e-wallet or bank transfer at checkout, but the owner sends the payment details in the chat after confirming stock and shipping cost.
+2. **Customer accounts.**
+3. **Order storage.** The site does not save orders, names or addresses. The owner updates stock by hand.
+4. **Public admin registration.** The old `register.php` was removed. New admin accounts are added directly in the database.
 
 ---
 
-## 2. Project Directory Structure
+## 2. Routes and Project Structure
 
-The project resides in `/opt/lampp/htdocs/batik_pekalongan/` with a flat, beginner-friendly directory structure:
+| Route | Access | Purpose |
+| :--- | :--- | :--- |
+| `/` | Public | Landing page: hero, best sellers, advantages, testimonials, how to order |
+| `/katalog` | Public | Full catalog with search and filters for category, technique, size and price |
+| `/detail/[id]` | Public | Product details and add-to-cart form |
+| `/keranjang` | Public | Cart and checkout, sent through WhatsApp |
+| `/seragam` | Public | Uniform and wholesale orders, with a quote form |
+| `/tentang` | Public | Owner story, batik process, motifs, workshop photo, Batikmark |
+| `/panduan` | Public | How to order, size guide, care guide and FAQ |
+| `/kontak` | Public | Address, opening hours, contacts, map, directions |
+| `/login`, `/logout` | Public | Admin session start and end |
+| `/admin` | Admin | Dashboard: stock summary, hero image, product table |
+| `/admin/create` | Admin | Add a product |
+| `/admin/update/[id]` | Admin | Edit a product |
+| `/admin/pengaturan` | Admin | Shop settings and password change |
+| `/assets/img/[name]` | Public | Serves images at runtime, falls back to `default.jpg` |
+| `/sitemap.xml`, `/robots.txt` | Public | Search engine files |
 
-```text
-/opt/lampp/htdocs/batik_pekalongan/
-│
-├── database.sql          # SQL script to be imported into phpMyAdmin
-├── koneksi.php           # Database connection script using mysqli_connect
-├── menu.php              # Navigation/Header component (included in public pages)
-├── footer.php            # Footer component (included across pages)
-│
-├── index.php             # Main Public Page (Landing Page + Batik Catalog)
-├── detail.php            # Product Detail Page + Direct Buy via WhatsApp form
-│
-├── login.php             # Admin Login Page (Module 7)
-├── register.php          # Admin Registration Page (Module 7)
-├── logout.php            # Session destruction / Logout script (Module 7)
-│
-├── admin_index.php       # Admin Dashboard: READ table of batik products (Module 6)
-├── create.php            # CREATE form & processing script for new batik products (Module 6)
-├── update.php            # UPDATE form & processing script to edit batik products (Module 6)
-├── delete.php            # DELETE script to remove batik products (Module 6)
-│
-└── assets/
-    ├── css/
-    │   └── style.css     # Native CSS3 stylesheet (Modern/Elegant Batik theme)
-    ├── js/
-    │   └── script.js     # Vanilla JS (Search filter, delete confirmation, WhatsApp link generator)
-    └── img/              # Product images folder (Requires chmod 777 on Linux Fedora)
-        ├── default.jpg
-        └── ...
-```
+Code is split into `app/` (routes and server actions), `components/` (shared UI), `lib/` (data access and helpers) and `assets/` (CSS and images).
 
 ---
 
 ## 3. Database Schema (`database.sql`)
 
-The database uses XAMPP's bundled MySQL/MariaDB named `db_batik`. Variable and column names are kept in Indonesian to match the lab module conventions (`pengguna`, `produk`):
+The database is `db_batik`. `database.sql` is the source of truth for exact column definitions and sample data.
 
-```sql
-CREATE DATABASE IF NOT EXISTS db_batik;
-USE db_batik;
+| Table | Columns | Notes |
+| :--- | :--- | :--- |
+| `pengguna` | `id`, `username`, `password` | Admin accounts. The two seeded accounts use plain-text passwords until they are changed in the dashboard, which stores a salted scrypt hash. |
+| `produk` | `id`, `nama_batik`, `kategori`, `jenis_motif`, `bahan`, `ukuran`, `harga`, `stok`, `gambar`, `deskripsi`, `teknik`, `terlaris`, `foto_model`, `foto_kain` | `harga` is whole rupiah. `ukuran` is a comma-separated list, for example `M, L, XL`. `gambar` is a file name in `assets/img/`. |
+| `pengaturan` | `kunci`, `nilai` | Shop settings as key/value pairs. Built-in defaults apply until the owner saves the settings form, or if the table does not exist. |
 
--- 1. Admin / Users Table (Based on Module 7 Exercise Page 8)
-CREATE TABLE `pengguna` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(100) NOT NULL,
-  `password` varchar(250) NOT NULL,
-  PRIMARY KEY (`id`)
-);
-
--- Default admin accounts for initial login
-INSERT INTO `pengguna` (`username`, `password`) VALUES
-('admin', 'admin123'),
-('owner', 'pekalongan123');
-
--- 2. Batik Products Table (Adaptation of Module 6 Exercises)
-CREATE TABLE `produk` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `nama_batik` varchar(150) NOT NULL,
-  `kategori` varchar(50) NOT NULL,      -- e.g., Kemeja Pria, Blouse Wanita, Kain Batik, Sarimbit
-  `jenis_motif` varchar(100) NOT NULL,  -- e.g., Jlamprang, Tujuh Rupa, Mega Mendung, Buketan
-  `bahan` varchar(100) NOT NULL,        -- e.g., Katun Prima, Katun Primisima, Sutra
-  `ukuran` varchar(50) NOT NULL,        -- e.g., M, L, XL, All Size
-  `harga` int(11) NOT NULL,             -- e.g., 150000
-  `stok` int(11) NOT NULL,              -- e.g., 15
-  `gambar` varchar(255) NOT NULL,       -- Stores image filename, e.g., batik1.jpg
-  `deskripsi` varchar(1000) NOT NULL,   -- Full product description
-  PRIMARY KEY (`id`)
-);
-
--- Initial dummy data (Minimum 3 products)
-INSERT INTO `produk` (`nama_batik`, `kategori`, `jenis_motif`, `bahan`, `ukuran`, `harga`, `stok`, `gambar`, `deskripsi`) VALUES
-('Kemeja Batik Tulis Jlamprang Eksklusif', 'Kemeja Pria', 'Jlamprang', 'Katun Primisima', 'L, XL', 275000, 10, 'batik_jlamprang.jpg', 'Kemeja batik pria lengan panjang dengan motif khas Jlamprang Pekalongan. Dibuat menggunakan bahan katun primisima yang adem, halus, dan nyaman dipakai untuk acara formal maupun kerja.'),
-('Blouse Batik Cap Tujuh Rupa Modern', 'Blouse Wanita', 'Tujuh Rupa', 'Katun Prima', 'M, L', 185000, 15, 'batik_tujuhrupa.jpg', 'Blouse wanita elegan dengan perpaduan warna cerah khas pesisir Pekalongan. Motif Tujuh Rupa melambangkan kekayaan alam dan akulturasi budaya yang anggun.'),
-('Kain Batik Pesisir Buketan Halus', 'Kain Batik', 'Buketan', 'Mori Sutra', '200x115 cm', 320000, 5, 'batik_buketan.jpg', 'Kain lembaran batik tulis kombinasi cap dengan motif bunga Buketan klasik. Cocok dijadikan bawahan kebaya atau dijahit menjadi busana pesta.');
-```
+Product categories are fixed in code: Kemeja Pria, Blouse Wanita, Kain Batik, Sarimbit.
 
 ---
 
-## 4. Functional Requirements per File
+## 4. Functional Requirements
 
 ### 4.1. Shared Components
-* **`koneksi.php`**
-  * Contains the database connection script following Module 6 Experiment 2:
-    ```php
-    <?php
-    $koneksi = mysqli_connect("localhost", "root", "", "db_batik") or die("Gagal koneksi");
-    ?>
-    ```
-* **`menu.php` & `footer.php`**
-  * Included via `<?php include 'menu.php'; ?>` and `<?php include 'footer.php'; ?>`.
-  * `menu.php` displays the brand title **"Pesona Batik Pekalongan"**, navigation links to Catalog (`index.php`), About Us (`#tentang`), and an Admin Login link (`login.php` or a link back to `admin_index.php` if an admin session is active).
+
+* **Header:** menu drawer, brand name, and a "Tanya via WhatsApp" button on every page.
+* **Footer:** address, opening hours, WhatsApp link and page links. Shop details come from the settings.
+* **Consultation form ("Tanya via WhatsApp"):** collects name, motif and need, then opens WhatsApp with a pre-filled message. When opened from a product page, the product name is already filled in.
+* **Call-to-action labels:** each label has one meaning across the site.
+
+  | Label | Action |
+  | :--- | :--- |
+  | Lihat Koleksi | Opens the catalog |
+  | Pesan via WhatsApp | Sends an order |
+  | Minta Penawaran | Asks for a uniform or wholesale quote |
+  | Tanya via WhatsApp | Asks a question |
 
 ### 4.2. Public Storefront Pages
-* **`index.php` (Main Catalog)**
-  * Includes `koneksi.php` and executes `SELECT * FROM produk ORDER BY id DESC`.
-  * Displays a cultural Hero Banner highlighting Pekalongan Batik.
-  * Includes a client-side search bar and category filter powered by Vanilla JS (`script.js`).
-  * Renders a responsive Product Grid using `while($data = mysqli_fetch_array($read))` displaying: Product Image, Batik Name, Category badge, Motif, Price (formatted in IDR), and a **"Lihat Detail & Beli"** button linking to `detail.php?id=$data[id]`.
-* **`detail.php` (Product Details & Direct WhatsApp Checkout)**
-  * Retrieves `$_GET['id']` and queries `SELECT * FROM produk WHERE id=$id`.
-  * Displays large product image, batik name, price, stock availability, material, motif, available sizes, and full description.
-  * **Direct WhatsApp Checkout Form (No Database Transaction Required):**
-    * Inputs: Selected Size (`ukuran`), Quantity (`jumlah`), Buyer Name (`nama_pembeli`), and Shipping Address (`alamat`).
-    * Clicking **"Pesan Sekarang via WhatsApp"** triggers a JavaScript function in `script.js` that calculates the total price (`harga * jumlah`) and opens `https://wa.me/6281234567890?text=...` in a new tab with a pre-filled message:
-      > *"Halo Admin Pesona Batik Pekalongan, saya ingin memesan:*  
-      > *- Produk: [Nama Batik]*  
-      > *- Ukuran: [Ukuran]*  
-      > *- Jumlah: [Jumlah] pcs*  
-      > *- Total Harga: Rp [Harga x Jumlah]*  
-      > *Atas nama: [Nama Pembeli] ([Alamat]). Apakah stok masih tersedia?"*
 
-### 4.3. Admin Authentication (Per Module 7)
-* **`login.php`**
-  * Calls `session_start()`. If `isset($_SESSION['username'])` is true, redirects to `admin_index.php`.
-  * Contains a POST form with `username` and `password`.
-  * On submit, queries the `pengguna` table:
-    `SELECT * FROM pengguna WHERE username='$username' AND password='$password'`
-  * If a matching row is found, sets `$_SESSION['username'] = $username;` and redirects via `header("Location: admin_index.php");`. Otherwise, displays an error message.
-* **`register.php`**
-  * Contains a POST form with `username`, `password`, and `konfirmasi_password` (Per Module 7 Exercise Page 8).
-  * Checks if `username` already exists. If not, and if `password == konfirmasi_password`, runs `INSERT INTO pengguna (username, password) VALUES ('$username', '$password')` and redirects to `login.php`.
-* **`logout.php`**
-  * Calls `session_start()`, `session_unset()`, `session_destroy()`, and redirects to `login.php` (Per Module 7 Experiment 2).
+* **Landing page (`/`)**
+  * The hero states what is sold, the lowest in-stock price, and one primary button to the catalog.
+  * Shows up to three products marked as best sellers in the dashboard, or the newest products when none is marked. Then four advantages, testimonials when the owner has added them, and the ordering steps.
+* **Catalog (`/katalog`)**
+  * Lists all products, in-stock first, then newest.
+  * Each card shows photo, category, name, motif, material, size, stock and price, and links to the product page.
+  * Shows a message when no product matches the search.
+* **Product page (`/detail/[id]`) and WhatsApp checkout**
+  * Shows photo, name, price, description, motif, material, sizes and stock.
+  * Also shows technique, a model photo and a fabric close-up when available, and estimated shipping cost per region.
+  * The order form asks for size and quantity. "Pesan Sekarang" opens the checkout, "Tambah ke Keranjang" stays on the page.
+  * On mobile and tablet, a bar at the bottom of the screen shows the price and a link to the form.
+  * When stock is 0, the order form is replaced by a "Tanya via WhatsApp" button.
+  * An unknown product ID returns the not-found page.
+* **Cart and checkout (`/keranjang`)**
+  * The cart holds product ID, size and quantity in the browser's `localStorage`. Prices and stock always come from the database.
+  * The form asks for name, address, region and payment method, and shows subtotal, estimated shipping and estimated total. Shipping counts 1 kg per 4 pieces.
+  * An order above the available stock, counted per product across sizes, cannot be sent.
+  * Submitting opens WhatsApp with the items, totals, payment method, name and address.
+* **Uniform and wholesale (`/seragam`):** minimum order, process, production time, clients when filled in, and a quote form that opens WhatsApp.
+* **About (`/tentang`):** owner story, workshop photo and Batikmark number when filled in, the three process stages, and the main motifs.
+* **Guide (`/panduan`):** ordering steps, size guide, care instructions and FAQ. The shipping answer appears only when the owner has filled it in. The return answer uses a general text until then.
+* **Contact (`/kontak`):** address, opening hours, WhatsApp, an embedded map, a map link, and email and Instagram when filled in.
 
-### 4.4. Backend CRUD Dashboard (Per Module 6)
-* **Session Protection:**
-  * The very top of `admin_index.php`, `create.php`, `update.php`, and `delete.php` must verify the session:
-    ```php
-    <?php
-    session_start();
-    if(!isset($_SESSION['username'])) {
-        header("Location: login.php");
-    }
-    ?>
-    ```
-* **`admin_index.php` (READ Products)**
-  * Displays greeting: `"Halo, " . $_SESSION['username']` (Per Module 7).
-  * Provides action buttons: **"+ Tambah Baju Batik"** (`create.php`), **"Lihat Katalog Publik"** (`index.php`), and **"Logout"** (`logout.php`).
-  * Renders an HTML table displaying all product columns, a thumbnail image (`<img src="assets/img/..." width="60">`), and an Operations column:
-    `Edit (update.php?id=...)` | `Delete (delete.php?id=...)`.
-* **`create.php` (CREATE Product)**
-  * Form uses `method="POST"` and `enctype="multipart/form-data"`.
-  * When `isset($_POST['Submit'])` is triggered:
-    * Captures all `$_POST` fields.
-    * Handles image upload via `$_FILES['gambar']['name']` and `move_uploaded_file($_FILES['gambar']['tmp_name'], "assets/img/" . $gambar)`. Defaults to `'default.jpg'` if empty.
-    * Executes `INSERT INTO produk (...) VALUES (...)`.
-    * Redirects via `header("Location: admin_index.php");`.
-* **`update.php` (UPDATE Product)**
-  * Fetches existing record by `$_GET['id']` using `while($user_data = mysqli_fetch_array($result))` to populate input `value` attributes (Per Module 6 Experiment 5).
-  * Includes `<input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">`.
-  * When `isset($_POST['update'])` is triggered:
-    * If a new image is uploaded, moves the new file and updates the `gambar` column; otherwise keeps the old image filename.
-    * Executes `UPDATE produk SET ... WHERE id=$id`.
-    * Redirects via `header("Location: admin_index.php");`.
-* **`delete.php` (DELETE Product)**
-  * Retrieves `$id = $_GET['id'];`.
-  * Executes `DELETE FROM produk WHERE id=$id` (Per Module 6 Experiment 6).
-  * Redirects via `header("Location: admin_index.php");`.
+### 4.3. Admin Authentication
+
+* Login checks `username` and `password` against `pengguna`. A failed login shows one general error message.
+* The session is an HMAC-signed, `httpOnly`, `sameSite=lax` cookie. `SESSION_SECRET` is the signing key.
+* Every admin page and every admin action checks the session on the server and redirects to `/login` when it is missing or invalid.
+* Changing a password requires the old password, a new one of at least 8 characters, and a matching confirmation.
+
+### 4.4. Admin Dashboard
+
+* **Dashboard:** number of products, total stock, stock value at selling price, and a restock list for products with 5 pcs or fewer.
+* **Products:** create, edit and delete. Delete asks for confirmation. A product saved without a photo uses `default.jpg`; editing without a new photo keeps the current one.
+* **Images:** accepts jpg, jpeg, png, webp and gif. The upload limit is 20 MB per request. Files are saved to `assets/img/` with a random prefix.
+* **Hero image:** an upload replaces `assets/img/hero.jpg`.
+* **Shop settings:** WhatsApp number, address and opening hours are required. Email, Instagram, shipping information, return policy, owner story, Batikmark, minimum order, production time, shipping rates, size guide, testimonials and clients are optional. Workshop and shop photos are uploaded on the same page. The WhatsApp number must be a valid Indonesian number and is stored in `62…` format.
 
 ---
 
-## 5. UI/UX Design & Native JavaScript Specifications
+## 5. UI/UX and Client-Side Behavior
 
-### A. Visual Theme (`assets/css/style.css`)
-* **Primary Color:** Sogan Batik Brown (`#4A2C11` / `#5C3A21`)
-* **Accent Color:** Golden Turmeric (`#D4AF37` / `#C59B27`)
-* **Background Color:** Warm Cream / Ivory (`#FDFBF7`)
-* **Layout:** Pure CSS Flexbox (`display: flex; flex-wrap: wrap;`) and CSS Grid for responsive product cards and clean admin tables without external libraries.
+### A. Visual Theme
 
-### B. Client-Side Interactivity (`assets/js/script.js`)
-1. **Live Catalog Search & Category Filter (`index.php`):** Filters product cards in real-time by matching product title/motif text and category selection.
-2. **Live Price Calculator & WhatsApp URL Builder (`detail.php`):** Updates total price dynamically when quantity changes and constructs the encoded `https://wa.me/` URL upon form submission.
-3. **Delete Confirmation (`admin_index.php`):** Uses `onclick="return confirm('Yakin ingin menghapus data batik ini?');"` on delete links.
+`DESIGN.md` defines colors, typography, layout and components. Read it before changing the interface. Layouts must work from 390 px wide without horizontal scrolling.
 
----
+### B. Client-Side Interactivity (`lib/script.js`)
 
-## 6. Special Environment Guide: XAMPP on Linux Fedora
-
-Because this project runs on **Linux Fedora** inside `/opt/lampp/htdocs/batik_pekalongan`, file permissions must be configured properly:
-
-1. **Start XAMPP Services on Fedora:**
-   ```bash
-   sudo /opt/lampp/lampp start
-   ```
-2. **Image Upload Directory Permissions (CRITICAL):**
-   XAMPP's Apache server runs under the `daemon` or `nobody` user. To prevent `move_uploaded_file()` from failing with `Permission denied`, run:
-   ```bash
-   sudo chmod -R 755 /opt/lampp/htdocs/batik_pekalongan
-   sudo chmod -R 777 /opt/lampp/htdocs/batik_pekalongan/assets/img
-   ```
-3. **PHP Error Reporting (For Debugging):**
-   If a blank page occurs due to permissions or syntax errors on Fedora, add these lines at the top of the PHP script during development:
-   ```php
-   ini_set('display_errors', 1);
-   error_reporting(E_ALL);
-   ```
+1. **Live catalog search and filters (`/katalog`):** filters cards by name or motif text, category, technique, size and price.
+2. **Cart and WhatsApp URL builder (`components/Keranjang.jsx`):** updates totals when quantity or region changes and builds the encoded `https://wa.me/` URL on submit.
+3. **Delete confirmation (`/admin`):** asks "Yakin ingin menghapus data batik ini?" before deleting.
 
 ---
 
-## 7. Execution Sequence Checklist for AI Agent
+## 6. Non-Functional Requirements
 
-Follow this exact order when generating the project files:
-1. Generate `database.sql` and `koneksi.php`.
-2. Generate `assets/css/style.css` and `assets/js/script.js` (plus placeholder image handling).
-3. Generate layout components `menu.php` and `footer.php`.
-4. Generate authentication files: `login.php`, `register.php`, and `logout.php`.
-5. Generate Admin CRUD files: `admin_index.php`, `create.php`, `update.php`, and `delete.php`.
-6. Generate Public Storefront files: `index.php` and `detail.php`.
+### A. SEO
+
+* Each public page has its own Indonesian title, description and canonical URL. Link previews include an image.
+* Structured data: `ClothingStore` on the landing and contact pages, `Product` and `BreadcrumbList` on product pages.
+* The sitemap lists all public pages and products. `/login` is `noindex`, and `/admin` is disallowed in `robots.txt`.
+* Absolute URLs require `SITE_URL`.
+
+### B. Performance
+
+* Storefront photos go through `next/image`, which resizes and compresses them.
+* Pages read the database on every request, so product and settings changes appear immediately.
+
+### C. Privacy
+
+* Order and consultation details are used only in the browser to build the WhatsApp message. They are not sent to or stored on the site's server.
+
+### D. Testing
+
+* `npm test` covers sessions, passwords, WhatsApp number formatting, SEO helpers, cart totals and list settings.
+
+---
+
+## 7. Known Gaps
+
+These are not implemented. Items 1 to 4 should be resolved before launch.
+
+1. The product photos are generated placeholders. Real photos are needed.
+2. The seeded admin accounts have known passwords (`admin123`, `pekalongan123`).
+3. Login has no limit on repeated attempts, and the session cookie does not set the `secure` flag or an expiry that the server enforces.
+4. The owner still has to confirm the claims in the site copy: local artisans, natural soga dye and the Kampung Batik Kauman address. The default shipping rates, minimum order, production time and size guide in `lib/toko.js` are examples and must be replaced with real figures.
+5. Product fields are checked only by the browser form. The server does not reject a negative price or stock.
+6. There is no analytics, so clicks on the order and question buttons are not measured.
+7. `DESIGN.md` describes an ID/EN language toggle and a fabric color switcher that the site does not have.

@@ -3,12 +3,13 @@ import Menu from "../../components/Menu.jsx";
 import Footer from "../../components/Footer.jsx";
 import JsonLd from "../../components/JsonLd.jsx";
 import { ConsultButton } from "../../components/Client.jsx";
-import { skemaToko } from "../../lib/seo.js";
+import { fotoUrl, skemaToko } from "../../lib/seo.js";
+import { fotoToko } from "../../lib/foto.js";
 import { getToko } from "../../lib/toko.js";
 import { formatWa } from "../../lib/wa.js";
 
 export const metadata = {
-  title: "Alamat & Kontak Toko Batik — Pesona Batik Pekalongan",
+  title: "Kontak & Lokasi Toko Batik — Pesona Batik Pekalongan",
   description: "Kunjungi galeri batik kami di Pekalongan atau pesan lewat WhatsApp. Lihat alamat, jam buka, dan petunjuk arah.",
   alternates: { canonical: "/kontak" },
 };
@@ -17,6 +18,7 @@ export default async function Kontak() {
   const toko = await getToko();
   const { whatsapp, email, instagram, alamat, jam_buka } = toko;
   const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
+  const foto = await fotoToko("toko.jpg");
 
   return (
     <div className="subpage-body">
@@ -26,7 +28,7 @@ export default async function Kontak() {
       <main className="page-container">
         <div className="detail-grid">
           <div className="detail-image-box">
-            <Image src="/assets/img/Coastal%20Buketan%20Batik%20Display.png" alt="Kain batik Buketan pada gawangan kayu jati" width={1672} height={941} sizes="(max-width: 1023px) 100vw, 560px" />
+            <Image src={fotoUrl(foto || "Coastal Buketan Batik Display.png")} alt={foto ? "Toko Pesona Batik Pekalongan" : "Kain batik Buketan pada gawangan kayu jati"} width={1672} height={941} sizes="(max-width: 1023px) 100vw, 560px" />
           </div>
 
           <div>
@@ -66,6 +68,16 @@ export default async function Kontak() {
             </div>
           </div>
         </div>
+
+        <section className="page-section">
+          <h2 className="guide-title">Lokasi di Peta</h2>
+          <iframe
+            className="map-frame"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(alamat)}&output=embed`}
+            title={`Peta lokasi: ${alamat}`}
+            loading="lazy"
+          ></iframe>
+        </section>
       </main>
 
       <Footer />

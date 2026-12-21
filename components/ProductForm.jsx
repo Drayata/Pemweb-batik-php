@@ -1,5 +1,6 @@
 import Menu from "./Menu.jsx";
 import Footer from "./Footer.jsx";
+import { TEKNIK } from "../lib/teks.js";
 
 const KATEGORI = ["Kemeja Pria", "Blouse Wanita", "Kain Batik", "Sarimbit"];
 const grid2 = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" };
@@ -27,6 +28,8 @@ export default function ProductForm({ action, data, eyebrow, judul, tombol }) {
               <>
                 <input type="hidden" name="id" defaultValue={data.id} />
                 <input type="hidden" name="gambar_lama" defaultValue={data.gambar} />
+                <input type="hidden" name="foto_model_lama" defaultValue={data.foto_model} />
+                <input type="hidden" name="foto_kain_lama" defaultValue={data.foto_kain} />
               </>
             )}
 
@@ -75,11 +78,38 @@ export default function ProductForm({ action, data, eyebrow, judul, tombol }) {
               </div>
             </div>
 
+            <div style={{ ...grid2, alignItems: "center" }}>
+              <div className="form-group">
+                <label htmlFor="teknik">Teknik Batik</label>
+                <select id="teknik" name="teknik" className="form-control" defaultValue={data.teknik || ""} required>
+                  <option value="" disabled>Pilih teknik</option>
+                  {TEKNIK.map((t) => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+
+              <label className="check-row">
+                <input type="checkbox" name="terlaris" defaultChecked={Boolean(data.terlaris)} />
+                Tampilkan di Produk Terlaris
+              </label>
+            </div>
+
             <div className="form-group">
               <label htmlFor="gambar">
                 {edit ? `Ganti Foto Produk ( Saat ini: ${data.gambar} )` : "Foto Produk Batik (Kosongkan untuk default.jpg)"}
               </label>
               <input type="file" id="gambar" name="gambar" className="form-control" accept="image/*" />
+            </div>
+
+            <div style={grid2}>
+              <div className="form-group">
+                <label htmlFor="foto_model">Foto Dipakai Model (Opsional)</label>
+                <input type="file" id="foto_model" name="foto_model" className="form-control" accept="image/*" />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="foto_kain">Foto Close-up Kain (Opsional)</label>
+                <input type="file" id="foto_kain" name="foto_kain" className="form-control" accept="image/*" />
+              </div>
             </div>
 
             <div className="form-group">
